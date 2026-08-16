@@ -29,11 +29,11 @@ export const SOURCES = {
 
 /** Virtual directory paths usable as a search scope. */
 export const PATHS = {
-  trialsUs: '/trials/us',
-  trialsEu: '/trials/eu',
-  trialsJp: '/trials/jp',
-  trialsCn: '/trials/cn',
-  trialsIntl: '/trials/intl',
+  trialsUs: '/clinicaltrials/us',
+  trialsEu: '/clinicaltrials/eu',
+  trialsJp: '/clinicaltrials/jp',
+  trialsCn: '/clinicaltrials/cn',
+  trialsIntl: '/clinicaltrials/intl',
   fdaUs: '/fda/us',
   fdaEu: '/fda/eu',
   fdaJp: '/fda/jp',

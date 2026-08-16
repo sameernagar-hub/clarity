@@ -1,3 +1,6 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { config, requireKeys } from '../config.js';
 
 const PROTOCOL_VERSION = '2025-06-18';
@@ -44,6 +47,23 @@ export class PaperclipError extends Error {
   }
 }
 
+function loadCodexOAuthToken(serverUrl) {
+  if (process.env.PAPERCLIP_AUTH_MODE !== 'codex-oauth') return '';
+
+  const credentialsPath = path.join(os.homedir(), '.codex', '.credentials.json');
+  let credentials;
+  try {
+    credentials = JSON.parse(fs.readFileSync(credentialsPath, 'utf8'));
+  } catch {
+    return '';
+  }
+
+  const match = Object.values(credentials).find(
+    (entry) => entry?.server_name === 'paperclip' && entry?.server_url === serverUrl,
+  );
+  return match?.access_token || '';
+}
+
 export class PaperclipClient {
   #nextId = 1;
   #sessionId = null;
@@ -53,15 +73,17 @@ export class PaperclipClient {
   constructor({ url = config.paperclip.mcpUrl, apiKey = config.paperclip.apiKey } = {}) {
     this.url = url;
     this.apiKey = apiKey;
+    this.bearerToken = loadCodexOAuthToken(url);
   }
 
   #headers() {
     const headers = {
       'Content-Type': 'application/json',
       Accept: 'application/json, text/event-stream',
-      'X-API-Key': this.apiKey,
       'MCP-Protocol-Version': PROTOCOL_VERSION,
     };
+    if (this.bearerToken) headers.Authorization = `Bearer ${this.bearerToken}`;
+    else headers['X-API-Key'] = this.apiKey;
     if (this.#sessionId) headers['Mcp-Session-Id'] = this.#sessionId;
     return headers;
   }
@@ -112,7 +134,7 @@ export class PaperclipClient {
 
   /** Idempotent: concurrent callers share one handshake. */
   async connect() {
-    requireKeys('paperclip');
+    if (!this.apiKey && !this.bearerToken) requireKeys('paperclip');
     this.#handshake ??= (async () => {
       const result = await this.#request('initialize', {
         protocolVersion: PROTOCOL_VERSION,

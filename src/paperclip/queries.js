@@ -54,9 +54,9 @@ async function tracedPaperclip(trace, details, operation) {
 }
 
 /**
- * Broad sweep used once to build the local catalog. `/trials/us` and
- * `/trials/intl` are virtual-path scopes; `-s fda` is a source. Each entry is a
- * separate search so one failing scope does not sink the whole ingest.
+ * Broad sweep used once to build the local catalog. `/clinicaltrials/us` and
+ * `/clinicaltrials/intl` are virtual-path scopes; `-s fda` is a source. Each
+ * entry is a separate search so one failing scope does not sink the whole ingest.
  */
 export const CATALOG_QUERIES = [
   { area: 'Oncology', query: 'interventional trial investigational anticancer therapeutic phase sponsor' },
